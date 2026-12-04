@@ -1,0 +1,150 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.required {
+  color: #d93b3b;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.invalid {
+  border-color: #d93b3b;
+  background: var(--danger-soft);
+}
+
+.invalid:focus {
+  border-color: #d93b3b;
+  box-shadow: 0 0 0 3px rgba(217, 59, 59, 0.18);
+}
+
+.hint {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.error {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #d93b3b;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.button {
+  padding: 13px 26px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.button:hover {
+  background: var(--accent-hover);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.note {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.alert,
+.success {
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+.alert {
+  color: #a32020;
+  background: var(--danger-soft);
+  border-color: rgba(217, 59, 59, 0.45);
+}
+
+.success {
+  color: #11613a;
+  background: var(--success-soft);
+  border-color: rgba(17, 97, 58, 0.35);
+}
+
+@media (max-width: 600px) {
+  .button {
+    width: 100%;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+}

@@ -5,202 +5,900 @@
     <title>Доска задач</title>
     <style>
       body { font-family: Arial, sans-serif; padding: 20px; }
-      button { padding: 8px 12px; cursor: pointer; margin-right: 8px; }
-      #board { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+      button { padding: 8px 12px; cursor: pointer; margin-right: 8px; margin-top: 8px; }
+      .panels { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; align-items: flex-start; }
+      .board { display: flex; gap: 16px; flex-wrap: wrap; }
       .column { flex: 1; min-width: 220px; border: 1px solid #ccc; border-radius: 6px; padding: 8px; }
       .column h2 { font-size: 1.1em; margin-top: 0; }
       .task-list { min-height: 60px; padding: 0; margin: 0; }
       .task-item { border: 1px solid #bbb; padding: 8px; margin: 6px 0; border-radius: 4px; cursor: pointer; }
-      .task-item.selected { background-color: #eef; border-color: #007bff; font-weight: bold; }
-      .task-status { display: block; font-size: 0.85em; color: #555; }
-      dialog { padding: 16px; min-width: 300px; }
+      .task-item.important { border-color: #d90; background-color: #fff8e0; }
+      .task-item.overdue { border-color: #c00; background-color: #fdecec; }
+      .task-status, .task-tags, .task-due { display: block; font-size: 0.85em; color: #555; }
+      .task-tags { color: #06c; }
+      .trash-panel { flex: 1; min-width: 220px; border: 1px solid #c99; border-radius: 6px; padding: 8px; }
+      .trash-panel h2 { font-size: 1.1em; margin-top: 0; }
+      dialog { padding: 16px; min-width: 340px; }
       input[type="text"] { width: 100%; padding: 6px; box-sizing: border-box; }
+      .dialog-actions { margin-top: 12px; }
+      .edit-row { display: flex; gap: 8px; margin-top: 6px; }
+      .edit-row button { margin-top: 0; }
+      .due-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+      .due-row label { font-size: 0.9em; }
+      fieldset { border: none; margin: 0; padding: 0; }
     </style>
   </head>
   <body>
     <h1>Доска задач</h1>
 
-    <div>
-      <button id="add-btn" aria-label="Добавить задачу">Добавить задачу</button>
-      <button id="delete-btn" disabled aria-label="Удалить выбранную задачу">Удалить выбранную задачу</button>
-      <button id="move-left-btn" disabled aria-label="Переместить выбранную задачу влево">&larr; Переместить влево</button>
-      <button id="move-right-btn" disabled aria-label="Переместить выбранную задачу вправо">Переместить вправо &rarr;</button>
-    </div>
+    <button type="button" id="add-btn" aria-label="Добавить задачу">Добавить задачу</button>
 
     <p id="status-msg" role="status" aria-live="polite"></p>
 
-    <div id="board">
-      <section class="column">
-        <h2 id="col-h-0">К работе</h2>
-        <div class="task-list" id="col-0" role="listbox" aria-labelledby="col-h-0"></div>
-      </section>
-      <section class="column">
-        <h2 id="col-h-1">К выполнению</h2>
-        <div class="task-list" id="col-1" role="listbox" aria-labelledby="col-h-1"></div>
-      </section>
-      <section class="column">
-        <h2 id="col-h-2">Выполнено</h2>
-        <div class="task-list" id="col-2" role="listbox" aria-labelledby="col-h-2"></div>
+    <div class="panels">
+      <div class="board">
+        <section class="column">
+          <h2 id="col-h-0">К работе</h2>
+          <div class="task-list" id="col-0" role="listbox" aria-labelledby="col-h-0"></div>
+        </section>
+        <section class="column">
+          <h2 id="col-h-1">К выполнению</h2>
+          <div class="task-list" id="col-1" role="listbox" aria-labelledby="col-h-1"></div>
+        </section>
+        <section class="column">
+          <h2 id="col-h-2">Выполнено</h2>
+          <div class="task-list" id="col-2" role="listbox" aria-labelledby="col-h-2"></div>
+        </section>
+      </div>
+
+      <section class="trash-panel">
+        <h2 id="trash-heading">Корзина</h2>
+        <div class="task-list" id="trash-list" role="listbox" aria-labelledby="trash-heading"></div>
+        <button type="button" id="clear-trash-btn" disabled aria-label="Очистить корзину полностью">Очистить</button>
       </section>
     </div>
 
-    <dialog id="add-dialog" aria-modal="true" aria-labelledby="dialog-title">
-      <h2 id="dialog-title">Новая задача</h2>
+    <dialog id="add-dialog" aria-modal="true" aria-labelledby="add-dialog-title">
+      <h2 id="add-dialog-title">Новая задача</h2>
       <label for="task-input">Текст задачи:</label>
       <input type="text" id="task-input" autocomplete="off">
-      <br><br>
-      <button id="save-task-btn">Добавить</button>
-      <button id="cancel-task-btn">Отмена</button>
+      <label for="tags-input" style="display:block; margin-top:8px;">Теги (через запятую):</label>
+      <input type="text" id="tags-input" autocomplete="off" aria-describedby="tags-hint">
+      <p id="tags-hint" style="font-size:0.85em; color:#555;">Например: работа, срочно</p>
+
+      <fieldset>
+        <legend>Срок выполнения (необязательно):</legend>
+        <div class="due-row">
+          <label>Год: <select id="add-year"></select></label>
+          <label>Месяц: <select id="add-month"></select></label>
+          <label>День: <select id="add-day"></select></label>
+          <label>Час: <select id="add-hour"></select></label>
+          <label>Минута: <select id="add-minute"></select></label>
+        </div>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button type="button" id="save-task-btn">Добавить</button>
+        <button type="button" id="cancel-task-btn">Отмена</button>
+      </div>
+    </dialog>
+
+    <dialog id="task-dialog" aria-modal="true" aria-labelledby="task-dialog-title">
+      <h2 id="task-dialog-title">Задача</h2>
+      <p id="task-dialog-info"></p>
+
+      <label for="edit-input">Новое название:</label>
+      <div class="edit-row">
+        <input type="text" id="edit-input" autocomplete="off">
+        <button type="button" id="rename-btn" aria-label="Сохранить новое название задачи">Сохранить название</button>
+      </div>
+
+      <label for="edit-tags-input" style="display:block; margin-top:8px;">Новые теги (через запятую):</label>
+      <div class="edit-row">
+        <input type="text" id="edit-tags-input" autocomplete="off">
+        <button type="button" id="retag-btn" aria-label="Сохранить новые теги задачи">Сохранить теги</button>
+      </div>
+
+      <fieldset style="margin-top:10px;">
+        <legend>Дата и время выполнения:</legend>
+        <div class="due-row">
+          <label>Год: <select id="edit-year"></select></label>
+          <label>Месяц: <select id="edit-month"></select></label>
+          <label>День: <select id="edit-day"></select></label>
+          <label>Час: <select id="edit-hour"></select></label>
+          <label>Минута: <select id="edit-minute"></select></label>
+        </div>
+        <button type="button" id="save-due-btn" aria-label="Сохранить дату и время задачи">Сохранить срок</button>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <label>
+          <input type="checkbox" id="important-check">
+          Важная задача
+        </label>
+      </div>
+
+      <div id="board-actions" class="dialog-actions">
+        <button type="button" id="dlg-up" aria-label="Переместить эту задачу выше в её колонке">Выше</button>
+        <button type="button" id="dlg-down" aria-label="Переместить эту задачу ниже в её колонке">Ниже</button>
+        <button type="button" id="dlg-move-left" aria-label="Переместить эту задачу влево">&larr; Переместить влево</button>
+        <button type="button" id="dlg-move-right" aria-label="Переместить эту задачу вправо">Переместить вправо &rarr;</button>
+        <button type="button" id="dlg-delete" aria-label="Удалить эту задачу в корзину">Удалить</button>
+      </div>
+      <div id="trash-actions" class="dialog-actions" hidden>
+        <button type="button" id="dlg-restore" aria-label="Восстановить эту задачу на доску">Восстановить</button>
+        <button type="button" id="dlg-trash-delete" aria-label="Удалить эту задачу навсегда">Удалить навсегда</button>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="dlg-close">Закрыть</button>
+      </div>
     </dialog>
 
     <script>
-      const columnNames = ['К работе', 'К выполнению', 'Выполнено'];
-      const columns = [
-        document.getElementById('col-0'),
-        document.getElementById('col-1'),
-        document.getElementById('col-2')
-      ];
+      (function () {
+        'use strict';
 
-      const dialog = document.getElementById('add-dialog');
-      const addBtn = document.getElementById('add-btn');
-      const taskInput = document.getElementById('task-input');
-      const saveBtn = document.getElementById('save-task-btn');
-      const cancelBtn = document.getElementById('cancel-task-btn');
-      const deleteBtn = document.getElementById('delete-btn');
-      const moveLeftBtn = document.getElementById('move-left-btn');
-      const moveRightBtn = document.getElementById('move-right-btn');
-      const statusMsg = document.getElementById('status-msg');
-
-      let selectedTaskEl = null;
-
-      function showStatus(msg) {
-        statusMsg.textContent = msg;
-      }
-
-      function columnIndex(el) {
-        return columns.indexOf(el.parentNode);
-      }
-
-      function updateButtons() {
-        const hasTask = selectedTaskEl !== null;
-        deleteBtn.disabled = !hasTask;
-        moveLeftBtn.disabled = !hasTask || columnIndex(selectedTaskEl) === 0;
-        moveRightBtn.disabled = !hasTask || columnIndex(selectedTaskEl) === 2;
-      }
-
-      function selectTask(el) {
-        if (selectedTaskEl) {
-          selectedTaskEl.classList.remove('selected');
-          selectedTaskEl.setAttribute('aria-selected', 'false');
+        // ---------- Строка состояния и показ ошибок ----------
+        const statusMsg = document.getElementById('status-msg');
+        function showStatus(msg) {
+          if (statusMsg) statusMsg.textContent = msg;
         }
-        selectedTaskEl = el;
-        el.classList.add('selected');
-        el.setAttribute('aria-selected', 'true');
-        updateButtons();
-        showStatus('Выбрана задача: ' + el.dataset.text +
-          ', колонка: ' + columnNames[columnIndex(el)] +
-          ', статус: ' + el.dataset.status);
-      }
 
-      function createTask(text) {
-        const el = document.createElement('div');
-        el.className = 'task-item';
-        el.role = 'option';
-        el.tabIndex = 0;
-        el.dataset.text = text;
-        el.dataset.status = columnNames[0];
-        el.setAttribute('aria-selected', 'false');
-
-        const title = document.createElement('span');
-        title.textContent = text;
-        const status = document.createElement('span');
-        status.className = 'task-status';
-        status.textContent = 'Статус: ' + columnNames[0];
-
-        el.appendChild(title);
-        el.appendChild(status);
-
-        el.addEventListener('click', () => selectTask(el));
-        el.addEventListener('keydown', (e) => {
-          const items = Array.from(el.parentNode.children);
-          const pos = items.indexOf(el);
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            selectTask(el);
-          } else if (e.key === 'ArrowDown' && pos < items.length - 1) {
-            e.preventDefault();
-            selectTask(items[pos + 1]);
-            items[pos + 1].focus();
-          } else if (e.key === 'ArrowUp' && pos > 0) {
-            e.preventDefault();
-            selectTask(items[pos - 1]);
-            items[pos - 1].focus();
-          } else if (e.ctrlKey && e.key === 'ArrowRight') {
-            e.preventDefault();
-            moveTask(1);
-          } else if (e.ctrlKey && e.key === 'ArrowLeft') {
-            e.preventDefault();
-            moveTask(-1);
-          }
+        // Любая ошибка скрипта теперь видна на странице и озвучивается NVDA
+        window.addEventListener('error', function (e) {
+          showStatus('Ошибка скрипта: ' + (e.message || 'неизвестная'));
         });
 
-        return el;
-      }
-
-      function moveTask(dir) {
-        if (!selectedTaskEl) return;
-        const from = columnIndex(selectedTaskEl);
-        const to = from + dir;
-        if (to < 0 || to > 2) {
-          showStatus('Задача уже находится в крайней колонке.');
-          return;
+        function openDialogSafe(dlg) {
+          try {
+            dlg.showModal();
+          } catch (e) {
+            // Запасной способ для старых браузеров
+            dlg.setAttribute('open', '');
+          }
         }
-        columns[to].appendChild(selectedTaskEl);
-        selectedTaskEl.dataset.status = columnNames[to];
-        selectedTaskEl.querySelector('.task-status').textContent =
-          'Статус: ' + columnNames[to];
-        updateButtons();
-        showStatus('Задача ' + selectedTaskEl.dataset.text +
-          ' перемещена в колонку: ' + columnNames[to] +
-          '. Статус: ' + selectedTaskEl.dataset.status);
-      }
 
-      addBtn.addEventListener('click', () => {
-        taskInput.value = '';
-        dialog.showModal();
-        taskInput.focus();
-      });
+        // ---------- Кнопка добавления: подключается первой ----------
+        const addBtn = document.getElementById('add-btn');
+        const addDialog = document.getElementById('add-dialog');
 
-      cancelBtn.addEventListener('click', () => dialog.close());
-
-      saveBtn.addEventListener('click', () => {
-        const text = taskInput.value.trim();
-        if (!text) {
-          showStatus('Введите текст задачи.');
-          return;
+        if (addBtn && addDialog) {
+          addBtn.addEventListener('click', function () {
+            const ti = document.getElementById('task-input');
+            const tg = document.getElementById('tags-input');
+            if (ti) ti.value = '';
+            if (tg) tg.value = '';
+            try {
+              fillAllDue('add');
+            } catch (e) {
+              // Если списки срока не заполнились, окно всё равно откроется
+            }
+            openDialogSafe(addDialog);
+            if (ti) ti.focus();
+          });
         }
-        const el = createTask(text);
-        columns[0].appendChild(el);
-        dialog.close();
-        showStatus('Задача добавлена в колонку: ' + columnNames[0] +
-          '. Статус: ' + columnNames[0]);
-      });
 
-      taskInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') saveBtn.click();
-      });
+        // ---------- Остальное приложение ----------
 
-      deleteBtn.addEventListener('click', () => {
-        if (!selectedTaskEl) return;
-        const msg = 'Задача удалена: ' + selectedTaskEl.dataset.text;
-        selectedTaskEl.remove();
-        selectedTaskEl = null;
-        updateButtons();
-        showStatus(msg);
-      });
+        const STORAGE_KEY = 'task-board-v5';
+        const columnNames = ['К работе', 'К выполнению', 'Выполнено'];
+        const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+          'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+        const monthNamesGen = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+          'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
-      moveLeftBtn.addEventListener('click', () => moveTask(-1));
-      moveRightBtn.addEventListener('click', () => moveTask(1));
+        const columns = [
+          document.getElementById('col-0'),
+          document.getElementById('col-1'),
+          document.getElementById('col-2')
+        ];
+        const trashList = document.getElementById('trash-list');
+
+        const taskInput = document.getElementById('task-input');
+        const tagsInput = document.getElementById('tags-input');
+        const saveBtn = document.getElementById('save-task-btn');
+        const cancelBtn = document.getElementById('cancel-task-btn');
+
+        const taskDialog = document.getElementById('task-dialog');
+        const dialogTitle = document.getElementById('task-dialog-title');
+        const dialogInfo = document.getElementById('task-dialog-info');
+        const boardActions = document.getElementById('board-actions');
+        const trashActions = document.getElementById('trash-actions');
+        const dlgUp = document.getElementById('dlg-up');
+        const dlgDown = document.getElementById('dlg-down');
+        const dlgDelete = document.getElementById('dlg-delete');
+        const dlgMoveLeft = document.getElementById('dlg-move-left');
+        const dlgMoveRight = document.getElementById('dlg-move-right');
+        const dlgRestore = document.getElementById('dlg-restore');
+        const dlgTrashDelete = document.getElementById('dlg-trash-delete');
+        const dlgClose = document.getElementById('dlg-close');
+        const editInput = document.getElementById('edit-input');
+        const renameBtn = document.getElementById('rename-btn');
+        const editTagsInput = document.getElementById('edit-tags-input');
+        const retagBtn = document.getElementById('retag-btn');
+        const saveDueBtn = document.getElementById('save-due-btn');
+        const importantCheck = document.getElementById('important-check');
+
+        const clearTrashBtn = document.getElementById('clear-trash-btn');
+
+        let dialogTaskEl = null;
+        let dialogSource = 'board';
+
+        // ---------- Работа с тегами ----------
+
+        function parseTags(value) {
+          return value.split(',')
+            .map(function (t) { return t.trim(); })
+            .filter(function (t, i, arr) { return t.length > 0 && arr.indexOf(t) === i; });
+        }
+
+        function getTags(el) {
+          try {
+            const arr = JSON.parse(el.dataset.tags);
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function tagsLabel(tags) {
+          return tags.length > 0 ? 'Теги: ' + tags.join(', ') : 'Теги: нет';
+        }
+
+        // ---------- Работа с датой и временем ----------
+
+        function pad(n) {
+          return (n < 10 ? '0' : '') + n;
+        }
+
+        function fillSelect(sel, options, emptyLabel) {
+          sel.innerHTML = '';
+          const empty = document.createElement('option');
+          empty.value = '';
+          empty.textContent = emptyLabel;
+          sel.appendChild(empty);
+          options.forEach(function (o) {
+            const opt = document.createElement('option');
+            opt.value = String(o.value);
+            opt.textContent = o.label;
+            sel.appendChild(opt);
+          });
+        }
+
+        function fillYears(prefix) {
+          const sel = document.getElementById(prefix + '-year');
+          const cur = new Date().getFullYear();
+          const options = [];
+          for (let y = cur; y <= cur + 5; y++) {
+            options.push({ value: y, label: String(y) });
+          }
+          fillSelect(sel, options, '— не указано —');
+        }
+
+        function fillMonths(prefix) {
+          const sel = document.getElementById(prefix + '-month');
+          const options = monthNames.map(function (m, i) {
+            return { value: i, label: m };
+          });
+          fillSelect(sel, options, '— не указано —');
+        }
+
+        function fillDays(prefix) {
+          const yStr = document.getElementById(prefix + '-year').value;
+          const mStr = document.getElementById(prefix + '-month').value;
+          const sel = document.getElementById(prefix + '-day');
+          let max = 31;
+          if (yStr !== '' && mStr !== '') {
+            max = new Date(Number(yStr), Number(mStr) + 1, 0).getDate();
+          }
+          const options = [];
+          for (let d = 1; d <= max; d++) {
+            options.push({ value: d, label: String(d) });
+          }
+          const prev = sel.value;
+          fillSelect(sel, options, '— не указано —');
+          if (prev !== '' && Number(prev) <= max) {
+            sel.value = prev;
+          }
+        }
+
+        function fillHoursAndMinutes(prefix) {
+          const h = document.getElementById(prefix + '-hour');
+          const m = document.getElementById(prefix + '-minute');
+          const hOpts = [], mOpts = [];
+          for (let i = 0; i < 24; i++) hOpts.push({ value: i, label: pad(i) });
+          for (let i = 0; i < 60; i += 5) mOpts.push({ value: i, label: pad(i) });
+          fillSelect(h, hOpts, '— не указано —');
+          fillSelect(m, mOpts, '— не указано —');
+        }
+
+        function fillAllDue(prefix) {
+          fillYears(prefix);
+          fillMonths(prefix);
+          fillDays(prefix);
+          fillHoursAndMinutes(prefix);
+        }
+
+        function readDue(prefix) {
+          const y = document.getElementById(prefix + '-year').value;
+          const mo = document.getElementById(prefix + '-month').value;
+          const d = document.getElementById(prefix + '-day').value;
+          const h = document.getElementById(prefix + '-hour').value;
+          const mi = document.getElementById(prefix + '-minute').value;
+          const fields = [y, mo, d, h, mi];
+          if (fields.every(function (v) { return v === ''; })) return null;
+          if (fields.some(function (v) { return v === ''; })) return NaN;
+          const date = new Date(Number(y), Number(mo), Number(d),
+            Number(h), Number(mi));
+          if (date.getDate() !== Number(d) || date.getMonth() !== Number(mo)) {
+            return NaN;
+          }
+          return date.getTime();
+        }
+
+        function populateDue(prefix, due) {
+          if (due === null || due === undefined || isNaN(due)) {
+            ['year', 'month', 'day', 'hour', 'minute'].forEach(function (part) {
+              document.getElementById(prefix + '-' + part).value = '';
+            });
+            fillDays(prefix);
+            return;
+          }
+          const d = new Date(due);
+          document.getElementById(prefix + '-year').value = String(d.getFullYear());
+          document.getElementById(prefix + '-month').value = String(d.getMonth());
+          fillDays(prefix);
+          document.getElementById(prefix + '-day').value = String(d.getDate());
+          document.getElementById(prefix + '-hour').value = String(d.getHours());
+          document.getElementById(prefix + '-minute').value = String(d.getMinutes());
+        }
+
+        function formatDate(ts) {
+          const d = new Date(ts);
+          return d.getDate() + ' ' + monthNamesGen[d.getMonth()] + ' ' +
+            d.getFullYear() + ' года, ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        }
+
+        function dueLabel(el) {
+          const due = Number(el.dataset.due);
+          return (!el.dataset.due || isNaN(due)) ? 'Срок: не указан'
+            : 'Срок: ' + formatDate(due);
+        }
+
+        // ---------- Хранилище ----------
+
+        function saveBoard() {
+          const data = {
+            columns: columns.map(function (col) {
+              return Array.from(col.children).map(function (el) {
+                return {
+                  text: el.dataset.text,
+                  important: el.dataset.important === 'true',
+                  tags: getTags(el),
+                  due: el.dataset.due === '' ? null : Number(el.dataset.due)
+                };
+              });
+            }),
+            trash: Array.from(trashList.children).map(function (el) {
+              return {
+                text: el.dataset.text,
+                important: el.dataset.important === 'true',
+                tags: getTags(el),
+                due: el.dataset.due === '' ? null : Number(el.dataset.due),
+                col: Number(el.dataset.col)
+              };
+            })
+          };
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          } catch (e) {
+            // Хранилище недоступно — работаем без сохранения
+          }
+        }
+
+        function loadBoard() {
+          let data;
+          try {
+            data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          } catch (e) {
+            data = null;
+          }
+          if (!data) return;
+          if (Array.isArray(data.columns)) {
+            data.columns.forEach(function (items, colIndex) {
+              if (!Array.isArray(items)) return;
+              items.forEach(function (item) {
+                if (typeof item === 'string') {
+                  columns[colIndex].appendChild(createTask(item, false, [], null));
+                } else if (item && typeof item.text === 'string') {
+                  columns[colIndex].appendChild(createTask(
+                    item.text,
+                    item.important === true,
+                    Array.isArray(item.tags) ? item.tags : [],
+                    typeof item.due === 'number' ? item.due : null
+                  ));
+                }
+              });
+            });
+          }
+          if (Array.isArray(data.trash)) {
+            data.trash.forEach(function (item) {
+              if (!item) return;
+              if (typeof item === 'string') {
+                trashList.appendChild(createTrashItem(item, false, [], null, 0));
+              } else if (typeof item.text === 'string') {
+                trashList.appendChild(createTrashItem(
+                  item.text,
+                  item.important === true,
+                  Array.isArray(item.tags) ? item.tags : [],
+                  typeof item.due === 'number' ? item.due : null,
+                  Number(item.col) || 0
+                ));
+              }
+            });
+          }
+        }
+
+        // ---------- Общие функции ----------
+
+        function columnIndex(el) {
+          return columns.indexOf(el.parentNode);
+        }
+
+        function taskPosition(el) {
+          return Array.from(el.parentNode.children).indexOf(el);
+        }
+
+        function displayTitle(el) {
+          const labels = [];
+          if (el.dataset.important === 'true') labels.push('Важная');
+          if (el.dataset.overdue === 'true') labels.push('Просрочено');
+          const prefix = labels.length > 0 ? labels.join(', ') + ': ' : '';
+          return prefix + el.dataset.text;
+        }
+
+        function refreshCard(el) {
+          el.querySelector('.task-title').textContent = displayTitle(el);
+          el.querySelector('.task-tags').textContent = tagsLabel(getTags(el));
+          el.querySelector('.task-due').textContent = dueLabel(el);
+          el.classList.toggle('important', el.dataset.important === 'true');
+          el.classList.toggle('overdue', el.dataset.overdue === 'true');
+        }
+
+        function updateButtons() {
+          clearTrashBtn.disabled = trashList.children.length === 0;
+        }
+
+        // ---------- Проверка просрочки ----------
+
+        function checkOverdue() {
+          const now = Date.now();
+          const changed = [];
+          let cleared = false;
+          columns.forEach(function (col, colIndex) {
+            Array.from(col.children).forEach(function (el) {
+              const due = Number(el.dataset.due);
+              const hasDue = el.dataset.due !== '' && !isNaN(due);
+              if (colIndex === 2) {
+                if (hasDue && el.dataset.overdue === 'true') {
+                  el.dataset.overdue = 'false';
+                  refreshCard(el);
+                  cleared = true;
+                }
+                return;
+              }
+              if (hasDue && now > due && el.dataset.overdue !== 'true') {
+                el.dataset.overdue = 'true';
+                refreshCard(el);
+                changed.push(displayTitle(el));
+              }
+            });
+          });
+          if (cleared) saveBoard();
+          if (changed.length > 0) {
+            saveBoard();
+            showStatus('Просрочено задач: ' + changed.length + ': ' +
+              changed.join('; ') + '.');
+          }
+        }
+
+        // ---------- Перестановка внутри колонки ----------
+
+        function reorderTask(el, dir) {
+          const items = Array.from(el.parentNode.children);
+          const pos = items.indexOf(el);
+          const newPos = pos + dir;
+          if (newPos < 0 || newPos >= items.length) return false;
+          if (dir === -1) {
+            el.parentNode.insertBefore(el, items[newPos]);
+          } else {
+            el.parentNode.insertBefore(items[newPos], el);
+          }
+          saveBoard();
+          return true;
+        }
+
+        // ---------- Диалог задачи ----------
+
+        function refreshDialogState() {
+          if (!dialogTaskEl || dialogSource !== 'board') return;
+          const col = columnIndex(dialogTaskEl);
+          const pos = taskPosition(dialogTaskEl);
+          const total = dialogTaskEl.parentNode.children.length;
+          dlgUp.disabled = pos === 0;
+          dlgDown.disabled = pos === total - 1;
+          dlgMoveLeft.disabled = col === 0;
+          dlgMoveRight.disabled = col === 2;
+          const imp = dialogTaskEl.dataset.important === 'true' ? 'Важная. ' : 'Обычная. ';
+          const over = dialogTaskEl.dataset.overdue === 'true' ? 'Просрочена. ' : '';
+          dialogInfo.textContent = imp + over + 'Колонка: ' + columnNames[col] +
+            '. Положение: ' + (pos + 1) + ' из ' + total + '.' +
+            ' ' + tagsLabel(getTags(dialogTaskEl)) + '.' +
+            ' ' + dueLabel(dialogTaskEl) + '.' +
+            ' Статус: ' + columnNames[col] + '.';
+        }
+
+        function openTaskDialog(el, source) {
+          dialogTaskEl = el;
+          dialogSource = source;
+          dialogTitle.textContent = displayTitle(el);
+          editInput.value = el.dataset.text;
+          editTagsInput.value = getTags(el).join(', ');
+          importantCheck.checked = el.dataset.important === 'true';
+          try {
+            populateDue('edit', el.dataset.due === '' ? null : Number(el.dataset.due));
+          } catch (e) {
+            // Если списки срока не заполнились, окно всё равно откроется
+          }
+          if (source === 'board') {
+            boardActions.hidden = false;
+            trashActions.hidden = true;
+            refreshDialogState();
+          } else {
+            boardActions.hidden = true;
+            trashActions.hidden = false;
+            dialogInfo.textContent = 'Задача в корзине. Была в колонке: ' +
+              columnNames[Number(el.dataset.col)] + '. ' +
+              tagsLabel(getTags(el)) + '. ' + dueLabel(el) + '.';
+          }
+          openDialogSafe(taskDialog);
+        }
+
+        function moveFromDialog(dir) {
+          if (!dialogTaskEl) return;
+          const to = columnIndex(dialogTaskEl) + dir;
+          if (to < 0 || to > 2) return;
+          columns[to].appendChild(dialogTaskEl);
+          dialogTaskEl.dataset.status = columnNames[to];
+          dialogTaskEl.dataset.overdue = 'false';
+          dialogTaskEl.querySelector('.task-status').textContent =
+            'Статус: ' + columnNames[to];
+          saveBoard();
+          checkOverdue();
+          refreshDialogState();
+          showStatus('Задача ' + displayTitle(dialogTaskEl) +
+            ' перемещена в колонку: ' + columnNames[to] +
+            '. Статус: ' + columnNames[to] + '. Положение: ' +
+            (taskPosition(dialogTaskEl) + 1) + ' из ' +
+            dialogTaskEl.parentNode.children.length + '.');
+        }
+
+        // ---------- Карточки ----------
+
+        function createTask(text, important, tags, due) {
+          const el = document.createElement('div');
+          el.className = 'task-item';
+          el.role = 'option';
+          el.tabIndex = 0;
+          el.dataset.text = text;
+          el.dataset.important = important ? 'true' : 'false';
+          el.dataset.tags = JSON.stringify(Array.isArray(tags) ? tags : []);
+          el.dataset.due = (typeof due === 'number' && !isNaN(due)) ? String(due) : '';
+          el.dataset.overdue = 'false';
+          el.dataset.status = columnNames[0];
+          el.setAttribute('aria-selected', 'false');
+
+          const title = document.createElement('span');
+          title.className = 'task-title';
+          const tagLine = document.createElement('span');
+          tagLine.className = 'task-tags';
+          const dueLine = document.createElement('span');
+          dueLine.className = 'task-due';
+          const status = document.createElement('span');
+          status.className = 'task-status';
+          status.textContent = 'Статус: ' + columnNames[0];
+
+          el.appendChild(title);
+          el.appendChild(tagLine);
+          el.appendChild(dueLine);
+          el.appendChild(status);
+          refreshCard(el);
+
+          el.addEventListener('click', function () {
+            openTaskDialog(el, 'board');
+          });
+          el.addEventListener('keydown', function (e) {
+            const items = Array.from(el.parentNode.children);
+            const pos = items.indexOf(el);
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openTaskDialog(el, 'board');
+            } else if (e.key === 'ArrowDown' && pos < items.length - 1) {
+              e.preventDefault();
+              items[pos + 1].focus();
+            } else if (e.key === 'ArrowUp' && pos > 0) {
+              e.preventDefault();
+              items[pos - 1].focus();
+            } else if (e.ctrlKey && e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (reorderTask(el, -1)) {
+                el.focus();
+                showStatus('Задача "' + displayTitle(el) +
+                  '" перемещена выше. Положение: ' + (taskPosition(el) + 1) +
+                  ' из ' + el.parentNode.children.length + '.');
+              }
+            } else if (e.ctrlKey && e.key === 'ArrowDown') {
+              e.preventDefault();
+              if (reorderTask(el, 1)) {
+                el.focus();
+                showStatus('Задача "' + displayTitle(el) +
+                  '" перемещена ниже. Положение: ' + (taskPosition(el) + 1) +
+                  ' из ' + el.parentNode.children.length + '.');
+              }
+            }
+          });
+
+          return el;
+        }
+
+        function createTrashItem(text, important, tags, due, colIndex) {
+          const el = document.createElement('div');
+          el.className = 'task-item';
+          el.role = 'option';
+          el.tabIndex = 0;
+          el.dataset.text = text;
+          el.dataset.important = important ? 'true' : 'false';
+          el.dataset.tags = JSON.stringify(Array.isArray(tags) ? tags : []);
+          el.dataset.due = (typeof due === 'number' && !isNaN(due)) ? String(due) : '';
+          el.dataset.overdue = 'false';
+          el.dataset.col = String(colIndex);
+          el.setAttribute('aria-selected', 'false');
+
+          const title = document.createElement('span');
+          title.className = 'task-title';
+          const tagLine = document.createElement('span');
+          tagLine.className = 'task-tags';
+          const dueLine = document.createElement('span');
+          dueLine.className = 'task-due';
+          const from = document.createElement('span');
+          from.className = 'task-status';
+          from.textContent = 'Была в колонке: ' + columnNames[colIndex];
+
+          el.appendChild(title);
+          el.appendChild(tagLine);
+          el.appendChild(dueLine);
+          el.appendChild(from);
+          refreshCard(el);
+
+          el.addEventListener('click', function () {
+            openTaskDialog(el, 'trash');
+          });
+          el.addEventListener('keydown', function (e) {
+            const items = Array.from(trashList.children);
+            const pos = items.indexOf(el);
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openTaskDialog(el, 'trash');
+            } else if (e.key === 'ArrowDown' && pos < items.length - 1) {
+              e.preventDefault();
+              items[pos + 1].focus();
+            } else if (e.key === 'ArrowUp' && pos > 0) {
+              e.preventDefault();
+              items[pos - 1].focus();
+            }
+          });
+
+          return el;
+        }
+
+        // ---------- Подключение всех обработчиков и запуск ----------
+
+        try {
+          dlgClose.addEventListener('click', function () { taskDialog.close(); });
+
+          renameBtn.addEventListener('click', function () {
+            if (!dialogTaskEl) return;
+            const newText = editInput.value.trim();
+            if (!newText) {
+              showStatus('Введите новое название задачи.');
+              return;
+            }
+            const oldText = displayTitle(dialogTaskEl);
+            dialogTaskEl.dataset.text = newText;
+            refreshCard(dialogTaskEl);
+            dialogTitle.textContent = displayTitle(dialogTaskEl);
+            saveBoard();
+            showStatus('Название изменено: было "' + oldText +
+              '", стало "' + displayTitle(dialogTaskEl) + '".');
+          });
+
+          editInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') renameBtn.click();
+          });
+
+          retagBtn.addEventListener('click', function () {
+            if (!dialogTaskEl) return;
+            const oldLabel = tagsLabel(getTags(dialogTaskEl));
+            const tags = parseTags(editTagsInput.value);
+            dialogTaskEl.dataset.tags = JSON.stringify(tags);
+            refreshCard(dialogTaskEl);
+            dialogTitle.textContent = displayTitle(dialogTaskEl);
+            refreshDialogState();
+            saveBoard();
+            showStatus('Теги изменены у задачи "' + displayTitle(dialogTaskEl) +
+              '": было "' + oldLabel + '", стало "' + tagsLabel(tags) + '".');
+          });
+
+          editTagsInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') retagBtn.click();
+          });
+
+          ['edit-year', 'edit-month'].forEach(function (id) {
+            document.getElementById(id).addEventListener('change', function () {
+              fillDays('edit');
+            });
+          });
+
+          saveDueBtn.addEventListener('click', function () {
+            if (!dialogTaskEl) return;
+            const due = readDue('edit');
+            if (isNaN(due)) {
+              showStatus('Укажите все части срока: год, месяц, день, час и минуту, ' +
+                'или оставьте все поля «не указано».');
+              return;
+            }
+            const oldLabel = dueLabel(dialogTaskEl);
+            dialogTaskEl.dataset.due = due === null ? '' : String(due);
+            dialogTaskEl.dataset.overdue = 'false';
+            refreshCard(dialogTaskEl);
+            dialogTitle.textContent = displayTitle(dialogTaskEl);
+            refreshDialogState();
+            saveBoard();
+            checkOverdue();
+            refreshCard(dialogTaskEl);
+            dialogTitle.textContent = displayTitle(dialogTaskEl);
+            refreshDialogState();
+            showStatus('Срок изменён у задачи "' + displayTitle(dialogTaskEl) +
+              '": было "' + oldLabel + '", стало "' + dueLabel(dialogTaskEl) + '".');
+          });
+
+          importantCheck.addEventListener('change', function () {
+            if (!dialogTaskEl) return;
+            dialogTaskEl.dataset.important = importantCheck.checked ? 'true' : 'false';
+            refreshCard(dialogTaskEl);
+            dialogTitle.textContent = displayTitle(dialogTaskEl);
+            refreshDialogState();
+            saveBoard();
+            showStatus('Задача "' + displayTitle(dialogTaskEl) + '" помечена как ' +
+              (importantCheck.checked ? 'важная.' : 'не важная.'));
+          });
+
+          dlgDelete.addEventListener('click', function () {
+            if (!dialogTaskEl) return;
+            const el = dialogTaskEl;
+            const from = columnIndex(el);
+            const text = displayTitle(el);
+            const imp = el.dataset.important;
+            const tags = getTags(el);
+            const due = el.dataset.due;
+            taskDialog.close();
+            trashList.appendChild(createTrashItem(el.dataset.text, imp === 'true',
+              tags, due === '' ? null : Number(due), from));
+            el.remove();
+            dialogTaskEl = null;
+            saveBoard();
+            updateButtons();
+            showStatus('Задача удалена: ' + text + '. Она перемещена в корзину.');
+          });
+
+          dlgMoveLeft.addEventListener('click', function () { moveFromDialog(-1); });
+          dlgMoveRight.addEventListener('click', function () { moveFromDialog(1); });
+
+          dlgRestore.addEventListener('click', function () {
+            if (!dialogTaskEl) return;
+            const el = dialogTaskEl;
+            const colIndex = Number(el.dataset.col);
+            const imp = el.dataset.important;
+            const tags = getTags(el);
+            const due = el.dataset.due;
+            taskDialog.close();
+            const restored = createTask(el.dataset.text, imp === 'true', tags,
+              due === '' ? null : Number(due));
+            el.remove();
+            columns[colIndex].appendChild(restored);
+            restored.dataset.status = columnNames[colIndex];
+            restored.querySelector('.task-status').textContent =
+              'Статус: ' + columnNames[colIndex];
+            dialogTaskEl = null;
+            saveBoard();
+            updateButtons();
+            checkOverdue();
+            showStatus('Задача восстановлена: ' + displayTitle(restored) +
+              '. Она возвращена в конец колонки: ' + columnNames[colIndex] +
+              '. Статус: ' + columnNames[colIndex]);
+          });
+
+          dlgTrashDelete.addEventListener('click', function () {
+            if (!dialogTaskEl) return;
+            const text = displayTitle(dialogTaskEl);
+            taskDialog.close();
+            dialogTaskEl.remove();
+            dialogTaskEl = null;
+            saveBoard();
+            updateButtons();
+            showStatus('Задача удалена из корзины без возможности восстановления: ' + text);
+          });
+
+          cancelBtn.addEventListener('click', function () { addDialog.close(); });
+
+          ['add-year', 'add-month'].forEach(function (id) {
+            document.getElementById(id).addEventListener('change', function () {
+              fillDays('add');
+            });
+          });
+
+          saveBtn.addEventListener('click', function () {
+            const text = taskInput.value.trim();
+            if (!text) {
+              showStatus('Введите текст задачи.');
+              return;
+            }
+            const due = readDue('add');
+            if (isNaN(due)) {
+              showStatus('Укажите все части срока: год, месяц, день, час и минуту, ' +
+                'или оставьте все поля «не указано».');
+              return;
+            }
+            const tags = parseTags(tagsInput.value);
+            const el = createTask(text, false, tags, due);
+            columns[0].appendChild(el);
+            saveBoard();
+            addDialog.close();
+            checkOverdue();
+            showStatus('Задача добавлена в колонку: ' + columnNames[0] +
+              '. ' + tagsLabel(tags) + '. ' + dueLabel(el) + '. Статус: ' + columnNames[0]);
+          });
+
+          taskInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') saveBtn.click();
+          });
+
+          clearTrashBtn.addEventListener('click', function () {
+            const count = trashList.children.length;
+            if (count === 0) return;
+            trashList.innerHTML = '';
+            saveBoard();
+            updateButtons();
+            showStatus('Корзина очищена. Удалено задач: ' + count +
+              '. Восстановить их невозможно.');
+          });
+
+          // Загружаем сохранённые задачи и корзину при старте
+          loadBoard();
+          updateButtons();
+          checkOverdue();
+          // Проверяем просрочку каждые 15 секунд, пока страница открыта
+          setInterval(checkOverdue, 15000);
+
+          let boardCount = 0;
+          columns.forEach(function (col) { boardCount += col.children.length; });
+          showStatus('Приложение готово. Задач на доске: ' + boardCount +
+            ', в корзине: ' + trashList.children.length +
+            '. Нажмите «Добавить задачу», чтобы создать первую.');
+        } catch (e) {
+          showStatus('Ошибка при запуске приложения: ' + (e.message || e));
+        }
+      })();
     </script>
   </body>
 </html>

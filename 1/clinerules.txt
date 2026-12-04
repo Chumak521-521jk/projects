@@ -1,0 +1,5 @@
+# Token Saving Rules
+- NEVER rewrite the whole file. Use partial updates.
+- IF transformation requires >50 lines of code, STOP and ask for confirmation.
+- Minimize thinking process. One sentence for plan, then act.
+- Do not add comments/explanations unless I ask.
