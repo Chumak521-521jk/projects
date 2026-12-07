@@ -420,3 +420,27 @@
   line-height: 1.6;
   color: var(--text-secondary);
 }
+
+.reviewMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reviewName {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.reviewDate {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.reviewStars {
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+

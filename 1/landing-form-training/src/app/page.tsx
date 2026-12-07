@@ -47,6 +47,45 @@ const FAQ = [
   },
 ];
 
+const REVIEWS = [
+  {
+    name: "Анна Крылова",
+    date: "14.10.2026",
+    rating: 5,
+    text: "Страницу собрали ровно за пять дней, как и обещали. Заявки с формы пошли уже в первую неделю, а UTM-метки сразу показали, какая реклама работает.",
+  },
+  {
+    name: "Дмитрий Соколов",
+    date: "02.11.2026",
+    rating: 4,
+    text: "Хороший результат и понятная смета без сюрпризов. Немного затянули согласование первого макета, но дальше всё шло быстро.",
+  },
+  {
+    name: "Елена Мартынова",
+    date: "19.09.2026",
+    rating: 5,
+    text: "Форма проверяет поля на лету, и люди перестали бросать её на середине. Правки после запуска внесли в тот же день.",
+  },
+  {
+    name: "Игорь Белов",
+    date: "27.10.2026",
+    rating: 2,
+    text: "Дизайн понравился, но письма с заявками первые два дня попадали в спам. Настроили всё только после моего повторного обращения.",
+  },
+  {
+    name: "Мария Орлова",
+    date: "08.11.2026",
+    rating: 5,
+    text: "Помогли со структурой и текстами, сама бы не справилась. Страница получилась аккуратной и хорошо открывается на телефоне.",
+  },
+  {
+    name: "Сергей Кузнецов",
+    date: "21.11.2026",
+    rating: 3,
+    text: "В целом нормально: сроки выдержали, но ожидал больше вариантов оформления. За дополнительные правки пришлось доплатить.",
+  },
+];
+
 export default function Home() {
   return (
     <div className={styles.page}>
@@ -55,8 +94,10 @@ export default function Home() {
           ЛидЛаб — лендинги под заявки
         </a>
         <nav className={styles.nav}>
-          <a href="#benefits">Что получаете</a>
+          <a href="#top">Hero</a>
+          <a href="#benefits">Плюсы</a>
           <a href="#faq">Вопросы</a>
+          <a href="#reviews">Отзывы</a>
           <a href="#form">Заявка</a>
         </nav>
       </header>
@@ -119,6 +160,28 @@ export default function Home() {
                 <summary>{item.question}</summary>
                 <p>{item.answer}</p>
               </details>
+            ))}
+          </div>
+        </section>
+
+        <section id="reviews" className={styles.section}>
+          <h2 className={styles.sectionTitle}>Отзывы</h2>
+          <p className={styles.sectionLead}>
+            Что говорят клиенты, которые уже запускали с нами свои страницы.
+          </p>
+          <div className={styles.grid}>
+            {REVIEWS.map((item) => (
+              <article key={`${item.name}-${item.date}`} className={styles.card}>
+                <div className={styles.reviewMeta}>
+                  <span className={styles.reviewName}>{item.name}</span>
+                  <span className={styles.reviewDate}>{item.date}</span>
+                </div>
+                <span className={styles.reviewStars} aria-label={`Оценка ${item.rating} из 5`}>
+                  {"★".repeat(item.rating)}
+                  {"☆".repeat(5 - item.rating)}
+                </span>
+                <p className={styles.cardText}>{item.text}</p>
+              </article>
             ))}
           </div>
         </section>
