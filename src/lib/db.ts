@@ -1,16 +1,10 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { leadColumns, leadFieldOrder, type Lead } from "./lead-schema";
 
-type RequestRecord = {
-  name: string;
-  email: string;
-  phone: string;
-  birthDate: string;
-  gender: string;
-  city: string;
-  description: string;
-};
+const insertColumns = leadFieldOrder.map((field) => leadColumns[field]).join(", ");
+const insertPlaceholders = leadFieldOrder.map(() => "?").join(", ");
 
 let db: DatabaseSync | null = null;
 
@@ -47,10 +41,8 @@ function getDb() {
   return db;
 }
 
-export function saveRequest(r: RequestRecord) {
+export function saveRequest(r: Lead) {
   getDb()
-    .prepare(
-      "INSERT INTO requests (name, email, phone, birth_date, gender, city, description) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    )
-    .run(r.name, r.email, r.phone, r.birthDate, r.gender, r.city, r.description);
+    .prepare(`INSERT INTO requests (${insertColumns}) VALUES (${insertPlaceholders})`)
+    .run(...leadFieldOrder.map((field) => r[field]));
 }

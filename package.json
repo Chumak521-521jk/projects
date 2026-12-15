@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "view:requests": "node scripts/view-requests.js"
+    "view:requests": "node scripts/view-requests.js",
+    "export:csv": "node scripts/export-csv.js"
   },
   "dependencies": {
     "next": "^16.5.1",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { fitFor, notFitFor, proofs } from "@/lib/content";
+import { BackLink } from "@/components/back-link";
 
 export const metadata: Metadata = {
   title: "О нас — Vibe Venture",
@@ -32,12 +33,12 @@ export default function AboutPage() {
       <header className="border-b border-ink/10 bg-paper">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
           <span className="text-[15px] font-semibold tracking-tight">Vibe Venture</span>
-          <a
-            href="/"
+          <BackLink
+            href="/#approach"
             className="rounded-full bg-ink px-4 py-2.5 text-[13.5px] font-medium text-paper transition-all hover:bg-ink-soft"
           >
             На главную
-          </a>
+          </BackLink>
         </div>
       </header>
 

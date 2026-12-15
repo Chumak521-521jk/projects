@@ -1,0 +1,12 @@
+{
+  "fields": ["name", "email", "phone", "birthDate", "gender", "city", "description"],
+  "columns": {
+    "name": "name",
+    "email": "email",
+    "phone": "phone",
+    "birthDate": "birth_date",
+    "gender": "gender",
+    "city": "city",
+    "description": "description"
+  }
+}
