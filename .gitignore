@@ -8,6 +8,7 @@ out/
 # Runtime data and local logs
 data/
 exports/
+requests.csv
 *.log
 dev-server.*.log
 prod-server.*.log

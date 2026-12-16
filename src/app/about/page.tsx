@@ -30,7 +30,7 @@ const sections = [
 export default function AboutPage() {
   return (
     <>
-      <header className="border-b border-ink/10 bg-paper">
+      <header id="top" className="border-b border-ink/10 bg-paper">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
           <span className="text-[15px] font-semibold tracking-tight">Vibe Venture</span>
           <BackLink
@@ -83,6 +83,18 @@ export default function AboutPage() {
               ))}
             </ul>
           </div>
+        </div>
+
+        <div className="mt-16 border-t border-ink/10 pt-8">
+          <a
+            href="#top"
+            className="group inline-flex items-center gap-2 text-[13.5px] font-medium text-ink/60 transition-colors hover:text-ink"
+          >
+            <span className="transition-transform duration-300 group-hover:-translate-y-0.5">
+              ↑
+            </span>
+            Наверх
+          </a>
         </div>
       </main>
     </>

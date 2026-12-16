@@ -7,6 +7,7 @@ import { Process } from "@/components/process";
 import { Reviews } from "@/components/reviews";
 import { Faq } from "@/components/faq";
 import { ApplyForm } from "@/components/apply-form";
+import { AboutSection } from "@/components/about-section";
 
 export default function HomePage() {
   return (
@@ -21,6 +22,7 @@ export default function HomePage() {
         <Reviews />
         <Faq />
         <ApplyForm />
+        <AboutSection />
       </main>
     </>
   );

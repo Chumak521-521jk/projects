@@ -10,18 +10,18 @@ export function Hero() {
         <div className="flex flex-wrap items-center gap-3 text-[12px] uppercase tracking-[0.18em] text-ink/45">
           <span className="inline-flex items-center gap-2 rounded-full border border-ink/12 bg-white/60 px-3 py-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-acid-deep" />
-            Набор открыт
+            Набор открыт,&nbsp;
           </span>
           <span>Фонд для ИИ-команд на ранней стадии</span>
         </div>
 
         <h1 className="mt-8 max-w-4xl text-balance-tight text-[clamp(2.4rem,6vw,4.6rem)] font-semibold leading-[0.98] tracking-[-0.03em]">
-          Даём первый чек командам, которые{" "}
+          Vibe Venture —{" "}
           <span className="relative inline-block">
-            <span className="relative z-10">уже строят</span>
+            <span className="relative z-10">ранние ИИ-команды</span>
             <span className="absolute inset-x-0 bottom-[0.12em] z-0 h-[0.32em] bg-acid" />
-          </span>{" "}
-          ИИ-продукт, а не рассказывают о нём.
+          </span>
+          , первый чек и первые пилоты
         </h1>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">

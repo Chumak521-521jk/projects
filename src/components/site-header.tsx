@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { navLinks } from "@/lib/content";
 
@@ -44,12 +43,12 @@ export function SiteHeader() {
               {link.label}
             </a>
           ))}
-          <Link
-            href="/about"
+          <a
+            href="#about"
             className="rounded-full px-3 py-2 text-[13.5px] font-medium text-ink transition-colors hover:bg-ink/5"
           >
             О нас
-          </Link>
+          </a>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -100,13 +99,13 @@ export function SiteHeader() {
                 {link.label}
               </a>
             ))}
-            <Link
-              href="/about"
+            <a
+              href="#about"
               onClick={() => setOpen(false)}
               className="rounded-xl px-3 py-3 text-[15px] font-medium text-ink transition-colors hover:bg-ink/5"
             >
               О нас
-            </Link>
+            </a>
           </nav>
         </div>
       )}
